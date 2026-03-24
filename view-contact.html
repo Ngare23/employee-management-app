@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employees - Employee Management System</title>
+    <link rel="stylesheet" href="emp-styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">EMS</div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="employees.html" class="nav-link active">Employees</a></li>
+                <li><a href="add-employee.html" class="nav-link">Add Employee</a></li>
+                <li><a href="reports.html" class="nav-link">Reports</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <section class="employees-section">
+            <div class="section-header">
+                <h1>Employee Directory</h1>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search by name, email, or ID...">
+                    <button type="button" onclick="searchEmployees()">Search</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <label for="departmentFilter">Filter by Department:</label>
+                <select id="departmentFilter" onchange="filterByDepartment()">
+                    <option value="">All Departments</option>
+                </select>
+            </div>
+
+            <div id="employeeList" class="employee-list">
+                <p class="no-employees">No employees found. <a href="add-employee.html">Add the first employee</a></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>Edit Employee</h2>
+            <form id="editForm" onsubmit="saveEmployee(event)">
+                <div class="form-group">
+                    <label for="editId">Employee ID:</label>
+                    <input type="text" id="editId" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="editName">Full Name:</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email:</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPhone">Phone:</label>
+                    <input type="tel" id="editPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDepartment">Department:</label>
+                    <input type="text" id="editDepartment" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPosition">Position:</label>
+                    <input type="text" id="editPosition" required>
+                </div>
+                <div class="form-group">
+                    <label for="editSalary">Salary:</label>
+                    <input type="number" id="editSalary" required>
+                </div>
+                <div class="form-group">
+                    <label for="editAddress">Address:</label>
+                    <textarea id="editAddress" required></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Employee Management System. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            displayEmployees();
+            populateDepartmentFilter();
+        });
+
+        let currentEditingId = null;
+
+        function displayEmployees() {
+            const employees = getEmployeesFromStorage();
+            const employeeList = document.getElementById('employeeList');
+
+            if (employees.length === 0) {
+                employeeList.innerHTML = '<p class="no-employees">No employees found. <a href="add-employee.html">Add the first employee</a></p>';
+                return;
+            }
+
+            employeeList.innerHTML = employees.map(emp => `
+                <div class="employee-card">
+                    <div class="employee-header">
+                        <h3>${emp.name}</h3>
+                        <span class="employee-id">#${emp.id}</span>
+                    </div>
+                    <div class="employee-details">
+                        <p><strong>Email:</strong> ${emp.email}</p>
+                        <p><strong>Phone:</strong> ${emp.phone}</p>
+                        <p><strong>Department:</strong> ${emp.department}</p>
+                        <p><strong>Position:</strong> ${emp.position}</p>
+                        <p><strong>Salary:</strong> $${parseFloat(emp.salary).toLocaleString()}</p>
+                        <p><strong>Address:</strong> ${emp.address}</p>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="btn btn-edit" onclick="openEditModal('${emp.id}')">Edit</button>
+                        <button class="btn btn-delete" onclick="deleteEmployee('${emp.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function searchEmployees() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const employees = getEmployeesFromStorage();
+            const filtered = employees.filter(emp => 
+                emp.name.toLowerCase().includes(searchTerm) ||
+                emp.email.toLowerCase().includes(searchTerm) ||
+                emp.id.toLowerCase().includes(searchTerm)
+            );
+
+            displayFilteredEmployees(filtered);
+        }
+
+        function filterByDepartment() {
+            const department = document.getElementById('departmentFilter').value;
+            const employees = getEmployeesFromStorage();
+            const filtered = department === '' ? employees : employees.filter(emp => emp.department === department);
+            displayFilteredEmployees(filtered);
+        }
+
+        function displayFilteredEmployees(employees) {
+            const employeeList = document.getElementById('employeeList');
+
+            if (employees.length === 0) {
+                employeeList.innerHTML = '<p class="no-employees">No employees match your criteria.</p>';
+                return;
+            }
+
+            employeeList.innerHTML = employees.map(emp => `
+                <div class="employee-card">
+                    <div class="employee-header">
+                        <h3>${emp.name}</h3>
+                        <span class="employee-id">#${emp.id}</span>
+                    </div>
+                    <div class="employee-details">
+                        <p><strong>Email:</strong> ${emp.email}</p>
+                        <p><strong>Phone:</strong> ${emp.phone}</p>
+                        <p><strong>Department:</strong> ${emp.department}</p>
+                        <p><strong>Position:</strong> ${emp.position}</p>
+                        <p><strong>Salary:</strong> $${parseFloat(emp.salary).toLocaleString()}</p>
+                        <p><strong>Address:</strong> ${emp.address}</p>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="btn btn-edit" onclick="openEditModal('${emp.id}')">Edit</button>
+                        <button class="btn btn-delete" onclick="deleteEmployee('${emp.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function populateDepartmentFilter() {
+            const employees = getEmployeesFromStorage();
+            const departments = [...new Set(employees.map(e => e.department))];
+            const select = document.getElementById('departmentFilter');
+            
+            departments.forEach(dept => {
+                const option = document.createElement('option');
+                option.value = dept;
+                option.textContent = dept;
+                select.appendChild(option);
+            });
+        }
+
+        function openEditModal(id) {
+            const employees = getEmployeesFromStorage();
+            const employee = employees.find(e => e.id === id);
+            
+            if (!employee) return;
+
+            currentEditingId = id;
+            document.getElementById('editId').value = employee.id;
+            document.getElementById('editName').value = employee.name;
+            document.getElementById('editEmail').value = employee.email;
+            document.getElementById('editPhone').value = employee.phone;
+            document.getElementById('editDepartment').value = employee.department;
+            document.getElementById('editPosition').value = employee.position;
+            document.getElementById('editSalary').value = employee.salary;
+            document.getElementById('editAddress').value = employee.address;
+            
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditingId = null;
+        }
+
+        function saveEmployee(event) {
+            event.preventDefault();
+            
+            const updatedEmployee = {
+                id: currentEditingId,
+                name: document.getElementById('editName').value,
+                email: document.getElementById('editEmail').value,
+                phone: document.getElementById('editPhone').value,
+                department: document.getElementById('editDepartment').value,
+                position: document.getElementById('editPosition').value,
+                salary: document.getElementById('editSalary').value,
+                address: document.getElementById('editAddress').value,
+                addedDate: new Date().toISOString()
+            };
+
+            let employees = getEmployeesFromStorage();
+            const index = employees.findIndex(e => e.id === currentEditingId);
+            
+            if (index > -1) {
+                employees[index] = updatedEmployee;
+                saveEmployeesToStorage(employees);
+                closeEditModal();
+                displayEmployees();
+                alert('Employee updated successfully!');
+            }
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                let employees = getEmployeesFromStorage();
+                employees = employees.filter(e => e.id !== id);
+                saveEmployeesToStorage(employees);
+                displayEmployees();
+                populateDepartmentFilter();
+                alert('Employee deleted successfully!');
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

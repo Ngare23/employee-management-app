@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link rel="stylesheet" href="emp-styles.css">
+</head>
+<body>
+    
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">EMS</div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active">Home</a></li>
+                <li><a href="employees.html" class="nav-link">Employees</a></li>
+                <li><a href="add-employee.html" class="nav-link">Add Employee</a></li>
+                <li><a href="reports.html" class="nav-link">Reports</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Employee Management System</h1>
+                <p>Efficiently manage and organize your employee information</p>
+                <div class="hero-buttons">
+                    <a href="employees.html" class="btn btn-primary">View Employees</a>
+                    <a href="add-employee.html" class="btn btn-secondary">Add New Employee</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <h2>Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>📋 Employee Directory</h3>
+                    <p>View and search through all employee records easily</p>
+                </div>
+                <div class="feature-card">
+                    <h3>➕ Add Employees</h3>
+                    <p>Create new employee profiles with contact information</p>
+                </div>
+                <div class="feature-card">
+                    <h3>✏️ Edit Profiles</h3>
+                    <p>Update employee details and information anytime</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🗑️ Remove Records</h3>
+                    <p>Delete employee records when necessary</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats">
+            <h2>Quick Stats</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Total Employees</h4>
+                    <p id="totalEmployees" class="stat-number">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Departments</h4>
+                    <p id="totalDepartments" class="stat-number">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Recent Additions</h4>
+                    <p id="recentAdditions" class="stat-number">0</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Employee Management System. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+        });
+
+        function updateStats() {
+            const employees = getEmployeesFromStorage();
+            document.getElementById('totalEmployees').textContent = employees.length;
+            
+            const departments = new Set(employees.map(e => e.department));
+            document.getElementById('totalDepartments').textContent = departments.size;
+            
+            const today = new Date();
+            today.setDate(today.getDate() - 30);
+            const recentCount = employees.filter(e => new Date(e.addedDate) > today).length;
+            document.getElementById('recentAdditions').textContent = recentCount;
+        }
+    </script>
+</body>
+</html>

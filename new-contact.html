@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Employee - Employee Management System</title>
+    <link rel="stylesheet" href="emp-styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">EMS</div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="employees.html" class="nav-link">Employees</a></li>
+                <li><a href="add-employee.html" class="nav-link active">Add Employee</a></li>
+                <li><a href="reports.html" class="nav-link">Reports</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <section class="form-section">
+            <div class="form-header">
+                <h1>Add New Employee</h1>
+                <p>Fill in the details below to add a new employee to the system</p>
+            </div>
+
+            <form id="addEmployeeForm" onsubmit="addEmployee(event)" class="employee-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name: <span class="required">*</span></label>
+                        <input type="text" id="firstName" required placeholder="John">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name: <span class="required">*</span></label>
+                        <input type="text" id="lastName" required placeholder="Doe">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email: <span class="required">*</span></label>
+                        <input type="email" id="email" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone: <span class="required">*</span></label>
+                        <input type="tel" id="phone" required placeholder="123-456-7890">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="department">Department: <span class="required">*</span></label>
+                        <select id="department" required>
+                            <option value="">Select Department</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="IT">Information Technology</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Support">Customer Support</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="position">Position: <span class="required">*</span></label>
+                        <input type="text" id="position" required placeholder="e.g., Senior Developer">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="salary">Salary: <span class="required">*</span></label>
+                        <input type="number" id="salary" required placeholder="50000" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="joinDate">Join Date: <span class="required">*</span></label>
+                        <input type="date" id="joinDate" required>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="address">Address: <span class="required">*</span></label>
+                    <textarea id="address" required placeholder="Street address, city, state"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add Employee</button>
+                    <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    <a href="employees.html" class="btn btn-outline">Cancel</a>
+                </div>
+
+                <div id="successMessage" class="message success-message" style="display: none;"></div>
+                <div id="errorMessage" class="message error-message" style="display: none;"></div>
+            </form>
+        </section>
+
+        <section class="form-info">
+            <h2>Employee Information Guide</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Contact Information</h3>
+                    <p>Ensure all contact details are accurate and up to date. This information will be used for communication purposes.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Department & Position</h3>
+                    <p>Select the appropriate department and specify the exact position or role. This helps in organizational structure and reporting.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Salary Information</h3>
+                    <p>Enter the annual salary amount. This information is confidential and stored securely in the system.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Employee Management System. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('joinDate').value = today;
+        });
+
+        function addEmployee(event) {
+            event.preventDefault();
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const name = firstName + ' ' + lastName;
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const department = document.getElementById('department').value;
+            const position = document.getElementById('position').value.trim();
+            const salary = document.getElementById('salary').value;
+            const address = document.getElementById('address').value.trim();
+            const joinDate = document.getElementById('joinDate').value;
+
+            // Validate email uniqueness
+            const employees = getEmployeesFromStorage();
+            if (employees.some(e => e.email.toLowerCase() === email.toLowerCase())) {
+                showError('An employee with this email already exists!');
+                return;
+            }
+
+            const newEmployee = {
+                id: generateEmployeeId(),
+                name: name,
+                email: email,
+                phone: phone,
+                department: department,
+                position: position,
+                salary: salary,
+                address: address,
+                joinDate: joinDate,
+                addedDate: new Date().toISOString()
+            };
+
+            employees.push(newEmployee);
+            saveEmployeesToStorage(employees);
+
+            showSuccess('Employee added successfully! ID: ' + newEmployee.id);
+            document.getElementById('addEmployeeForm').reset();
+            
+            setTimeout(() => {
+                window.location.href = 'employees.html';
+            }, 2000);
+        }
+
+        function generateEmployeeId() {
+            const timestamp = Date.now();
+            const random = Math.floor(Math.random() * 1000);
+            return 'EMP' + timestamp + random;
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
