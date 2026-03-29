@@ -148,14 +148,6 @@ function validateEmployee(employee) {
         errors.push('Position is required');
     }
 
-    if (!employee.salary || isNaN(parseFloat(employee.salary)) || parseFloat(employee.salary) < 0) {
-        errors.push('Valid salary is required');
-    }
-
-    if (!employee.address || employee.address.trim() === '') {
-        errors.push('Address is required');
-    }
-
     return {
         isValid: errors.length === 0,
         errors: errors
@@ -334,6 +326,66 @@ function importEmployeesJSON(jsonData) {
         console.error('Error importing employees:', error);
         return false;
     }
+}
+
+// Add employee from form
+function addEmployee(event) {
+    event.preventDefault();
+    
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const department = document.getElementById('department').value;
+    const position = document.getElementById('position').value.trim();
+    
+    // Create employee object
+    const employee = {
+        id: generateEmployeeId(),
+        name: fullName,
+        email: email,
+        phone: phone,
+        department: department,
+        position: position,
+        addedDate: new Date().toISOString()
+    };
+    
+    // Validate
+    const validation = validateEmployee(employee);
+    if (!validation.isValid) {
+        showErrorMessage(validation.errors.join('<br>'));
+        return;
+    }
+    
+    // Save
+    const employees = getEmployeesFromStorage();
+    employees.push(employee);
+    saveEmployeesToStorage(employees);
+    
+    // Show success
+    showSuccessMessage('Employee added successfully!');
+    
+    // Reset form
+    document.getElementById('addEmployeeForm').reset();
+}
+
+// Show success message
+function showSuccessMessage(message) {
+    const successDiv = document.getElementById('successMessage');
+    successDiv.innerHTML = message;
+    successDiv.style.display = 'block';
+    setTimeout(() => {
+        successDiv.style.display = 'none';
+    }, 3000);
+}
+
+// Show error message
+function showErrorMessage(message) {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.innerHTML = message;
+    errorDiv.style.display = 'block';
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 5000);
 }
 
 // Initialize on page load

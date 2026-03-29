@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employees - Employee Management System</title>
-    <link rel="stylesheet" href="emp-styles.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -13,9 +13,8 @@
             <div class="logo">EMS</div>
             <ul class="nav-menu">
                 <li><a href="index.html" class="nav-link">Home</a></li>
-                <li><a href="employees.html" class="nav-link active">Employees</a></li>
-                <li><a href="add-employee.html" class="nav-link">Add Employee</a></li>
-                <li><a href="reports.html" class="nav-link">Reports</a></li>
+                <li><a href="new-contact.html" class="nav-link">New Contact</a></li>
+                <li><a href="view-contacts.html" class="nav-link active">View All Contacts</a></li>
             </ul>
         </div>
     </nav>
@@ -24,101 +23,82 @@
     <main class="container">
         <section class="employees-section">
             <div class="section-header">
-                <h1>Employee Directory</h1>
-                <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="Search by name, email, or ID...">
-                    <button type="button" onclick="searchEmployees()">Search</button>
-                </div>
+                <h1>View All Contacts</h1>
             </div>
 
-            <div class="filter-section">
-                <label for="departmentFilter">Filter by Department:</label>
-                <select id="departmentFilter" onchange="filterByDepartment()">
-                    <option value="">All Departments</option>
-                </select>
-            </div>
-
-            <div id="employeeList" class="employee-list">
-                <p class="no-employees">No employees found. <a href="add-employee.html">Add the first employee</a></p>
-            </div>
+            <table id="contactsTable" class="employees-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Department</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="contactsTableBody">
+                    <!-- Employee rows will be populated here -->
+                </tbody>
+            </table>
         </section>
     </main>
-
-    <!-- Edit Modal -->
-    <div id="editModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeEditModal()">&times;</span>
-            <h2>Edit Employee</h2>
-            <form id="editForm" onsubmit="saveEmployee(event)">
-                <div class="form-group">
-                    <label for="editId">Employee ID:</label>
-                    <input type="text" id="editId" readonly>
-                </div>
-                <div class="form-group">
-                    <label for="editName">Full Name:</label>
-                    <input type="text" id="editName" required>
-                </div>
-                <div class="form-group">
-                    <label for="editEmail">Email:</label>
-                    <input type="email" id="editEmail" required>
-                </div>
-                <div class="form-group">
-                    <label for="editPhone">Phone:</label>
-                    <input type="tel" id="editPhone" required>
-                </div>
-                <div class="form-group">
-                    <label for="editDepartment">Department:</label>
-                    <input type="text" id="editDepartment" required>
-                </div>
-                <div class="form-group">
-                    <label for="editPosition">Position:</label>
-                    <input type="text" id="editPosition" required>
-                </div>
-                <div class="form-group">
-                    <label for="editSalary">Salary:</label>
-                    <input type="number" id="editSalary" required>
-                </div>
-                <div class="form-group">
-                    <label for="editAddress">Address:</label>
-                    <textarea id="editAddress" required></textarea>
-                </div>
-                <div class="modal-buttons">
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
-                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
     <!-- Footer -->
     <footer class="footer">
         <p>&copy; 2026 Employee Management System. All rights reserved.</p>
     </footer>
 
-    <script src="app.js"></script>
+    <script src="main.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            displayEmployees();
-            populateDepartmentFilter();
+            displayContacts();
         });
 
-        let currentEditingId = null;
-
-        function displayEmployees() {
+        function displayContacts() {
             const employees = getEmployeesFromStorage();
-            const employeeList = document.getElementById('employeeList');
+            const tbody = document.getElementById('contactsTableBody');
 
             if (employees.length === 0) {
-                employeeList.innerHTML = '<p class="no-employees">No employees found. <a href="add-employee.html">Add the first employee</a></p>';
+                tbody.innerHTML = '<tr><td colspan="5">No contacts found. <a href="new-contact.html">Add the first contact</a></td></tr>';
                 return;
             }
 
-            employeeList.innerHTML = employees.map(emp => `
-                <div class="employee-card">
-                    <div class="employee-header">
-                        <h3>${emp.name}</h3>
-                        <span class="employee-id">#${emp.id}</span>
-                    </div>
+            tbody.innerHTML = employees.map(emp => `
+                <tr>
+                    <td>${emp.name}</td>
+                    <td>${emp.email}</td>
+                    <td>${emp.phone}</td>
+                    <td>${emp.department}</td>
+                    <td>
+                        <button onclick="viewDetails('${emp.id}')" class="btn btn-small">Details</button>
+                        <button onclick="editContact('${emp.id}')" class="btn btn-small btn-secondary">Edit</button>
+                        <button onclick="deleteContact('${emp.id}')" class="btn btn-small btn-danger">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function viewDetails(id) {
+            const employees = getEmployeesFromStorage();
+            const emp = employees.find(e => e.id === id);
+            if (emp) {
+                alert(`Details:\nName: ${emp.name}\nEmail: ${emp.email}\nPhone: ${emp.phone}\nDepartment: ${emp.department}\nPosition: ${emp.position}`);
+            }
+        }
+
+        function editContact(id) {
+            alert('Edit functionality not implemented yet');
+        }
+
+        function deleteContact(id) {
+            if (confirm('Are you sure you want to delete?')) {
+                // Placeholder for delete functionality
+                alert('Delete functionality not implemented yet');
+            }
+        }
+    </script>
+</body>
+</html>
                     <div class="employee-details">
                         <p><strong>Email:</strong> ${emp.email}</p>
                         <p><strong>Phone:</strong> ${emp.phone}</p>

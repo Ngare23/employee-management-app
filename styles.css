@@ -191,6 +191,21 @@ body {
     background-color: #c0392b;
 }
 
+.btn-small {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.btn-danger {
+    background-color: var(--accent-color);
+    color: var(--white);
+}
+
+.btn-danger:hover {
+    background-color: #c0392b;
+}
+
 /* Features Section */
 .features {
     margin: 60px 0;

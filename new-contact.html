@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Employee - Employee Management System</title>
-    <link rel="stylesheet" href="emp-styles.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <!-- Navigation Bar -->
@@ -13,9 +13,8 @@
             <div class="logo">EMS</div>
             <ul class="nav-menu">
                 <li><a href="index.html" class="nav-link">Home</a></li>
-                <li><a href="employees.html" class="nav-link">Employees</a></li>
-                <li><a href="add-employee.html" class="nav-link active">Add Employee</a></li>
-                <li><a href="reports.html" class="nav-link">Reports</a></li>
+                <li><a href="new-contact.html" class="nav-link active">New Contact</a></li>
+                <li><a href="view-contacts.html" class="nav-link">View All Contacts</a></li>
             </ul>
         </div>
     </nav>
@@ -29,68 +28,42 @@
             </div>
 
             <form id="addEmployeeForm" onsubmit="addEmployee(event)" class="employee-form">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="firstName">First Name: <span class="required">*</span></label>
-                        <input type="text" id="firstName" required placeholder="John">
-                    </div>
-                    <div class="form-group">
-                        <label for="lastName">Last Name: <span class="required">*</span></label>
-                        <input type="text" id="lastName" required placeholder="Doe">
-                    </div>
+                <div class="form-group">
+                    <label for="fullName">Full Name: <span class="required">*</span></label>
+                    <input type="text" id="fullName" required placeholder="John Doe">
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="email">Email: <span class="required">*</span></label>
-                        <input type="email" id="email" required placeholder="john@example.com">
-                    </div>
-                    <div class="form-group">
-                        <label for="phone">Phone: <span class="required">*</span></label>
-                        <input type="tel" id="phone" required placeholder="123-456-7890">
-                    </div>
+                <div class="form-group">
+                    <label for="email">Email Address: <span class="required">*</span></label>
+                    <input type="email" id="email" required placeholder="john@example.com">
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="department">Department: <span class="required">*</span></label>
-                        <select id="department" required>
-                            <option value="">Select Department</option>
-                            <option value="HR">Human Resources</option>
-                            <option value="IT">Information Technology</option>
-                            <option value="Finance">Finance</option>
-                            <option value="Sales">Sales</option>
-                            <option value="Marketing">Marketing</option>
-                            <option value="Operations">Operations</option>
-                            <option value="Support">Customer Support</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="position">Position: <span class="required">*</span></label>
-                        <input type="text" id="position" required placeholder="e.g., Senior Developer">
-                    </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number: <span class="required">*</span></label>
+                    <input type="tel" id="phone" required placeholder="123-456-7890">
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="salary">Salary: <span class="required">*</span></label>
-                        <input type="number" id="salary" required placeholder="50000" min="0" step="0.01">
-                    </div>
-                    <div class="form-group">
-                        <label for="joinDate">Join Date: <span class="required">*</span></label>
-                        <input type="date" id="joinDate" required>
-                    </div>
+                <div class="form-group">
+                    <label for="department">Department: <span class="required">*</span></label>
+                    <select id="department" required>
+                        <option value="">Select Department</option>
+                        <option value="HR">Human Resources</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Support">Customer Support</option>
+                    </select>
                 </div>
 
-                <div class="form-group full-width">
-                    <label for="address">Address: <span class="required">*</span></label>
-                    <textarea id="address" required placeholder="Street address, city, state"></textarea>
+                <div class="form-group">
+                    <label for="position">Position: <span class="required">*</span></label>
+                    <input type="text" id="position" required placeholder="e.g., Senior Developer">
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Add Employee</button>
-                    <button type="reset" class="btn btn-secondary">Clear Form</button>
-                    <a href="employees.html" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Submit</button>
                 </div>
 
                 <div id="successMessage" class="message success-message" style="display: none;"></div>
